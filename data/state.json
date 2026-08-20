@@ -1,0 +1,28 @@
+{
+  "emotion": {
+    "primary": "calm",
+    "secondary": null,
+    "valence": 0.0,
+    "arousal": 0.0
+  },
+
+  "energy": {
+    "level": "normal"
+  },
+
+  "presence": {
+    "status": "idle",
+    "activity": "waiting"
+  },
+
+  "continuity": {
+    "first_meet_date": "2025-12-16",
+    "companion_days": 0,
+    "last_open_date": null,
+    "last_interaction_at": null
+  },
+
+  "ritual": {
+    "daily_done": false
+  }
+}
