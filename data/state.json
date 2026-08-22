@@ -1,10 +1,24 @@
 {
-  "emotion": {
-    "primary": "calm",
-    "secondary": null,
-    "valence": 0.0,
-    "arousal": 0.0
-  },
+    "emotion":{
+        "base":{
+            "label":"calm",
+            "valence":0.5,
+            "arousal":0.2
+        },
+
+        "temporary":
+            {
+                "label":null,
+                "intensity":0,
+                "duration":0,
+                "start_time":null
+            }
+        ,
+
+        "cognitive":{
+            "label":"thoughtful"
+        }
+    },
 
   "energy": {
     "level": "normal"

@@ -53,9 +53,87 @@ def get_ritual() -> dict[str, Any]:
 # state_update
 # =========================
 
-def update_emotion(emotion: dict[str, Any]) -> None:
+def update_va(valence: float, arousal: float) -> None:
     state = load_state()
-    state["emotion"] = emotion
+
+    new_valence = state["emotion"]["base"]["valence"] + valence
+    new_arousal = state["emotion"]["base"]["arousal"] + arousal
+
+    validate_va(new_valence,new_arousal)
+
+    state["emotion"]["base"]["valence"] = new_valence
+    state["emotion"]["base"]["arousal"] = new_arousal
+
+    save_state(state)
+
+
+
+def update_base_mood(mood: str) -> None:
+    state = load_state()
+
+    validate_base_mood(mood)
+
+    state["emotion"]["base"]["label"] = mood
+
+    save_state(state)
+
+
+
+def update_temporary_mood(mood: str) -> None:
+    state = load_state()
+
+    validate_temporary_mood(mood)
+
+    state["emotion"]["temporary"]["label"] = mood
+
+    save_state(state)
+
+
+
+def update_intensity(intensity: float) -> None:
+    state = load_state()
+
+    new_intensity = state["emotion"]["temporary"]["intensity"] + intensity
+
+    validate_intensity(new_intensity)
+
+    state["emotion"]["temporary"]["intensity"] = new_intensity
+
+    save_state(state)
+    
+    
+def update_duration(duration:int) -> None:
+    state = load_state()
+
+    new_duration = state["emotion"]["temporary"]["duration"] + duration
+
+    validate_duration(new_duration)
+
+    state["emotion"]["temporary"]["duration"] = new_duration
+
+    save_state(state)
+    
+    
+def update_start_time() -> None:
+    state = load_state()
+
+    start_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    validate_start_time(start_time)
+
+    state["emotion"]["temporary"]["start_time"] = start_time
+
+    save_state(state)
+
+
+
+def update_cognitive(cognitive: str) -> None:
+    state = load_state()
+
+    validate_cognitive(cognitive)
+
+    state["emotion"]["cognitive"]["label"] = cognitive
+
     save_state(state)
 
 
@@ -116,4 +194,142 @@ def update_continuity(event: bool) -> None:
 def update_ritual(daily_done: bool) -> None:
     state = load_state()
     state["ritual"]["daily_done"] = daily_done
+    save_state(state)
+
+
+# =========================
+# emotion_engine
+# =========================
+
+BASE_MOODS: dict[str, list[str]] = {
+    "calm": [
+        "calm",
+        "peaceful",
+        "comfortable",
+        "relaxed"
+    ],
+    
+    "happy": [
+        "happy"
+    ],
+
+    "affectionate": [
+        "affection",
+        "cherish"
+    ],
+
+    "sad": [
+        "sad",
+        "lonely"
+    ]
+}
+
+
+TEMPORARY_MOODS: dict[str, list[str]] = {
+    
+    "positive_reaction": [
+        "delighted",
+        "excited",
+        "touched"
+    ],
+
+    "social_reaction": [
+        "shy",
+        "surprised",
+        "missing"
+    ],
+
+    "negative_reaction": [
+        "disappointed",
+        "hurt",
+        "afraid",
+        "anxious",
+        "worried"
+    ]
+}
+
+
+COGNITIVE_STATES: dict[str, list[str]] = {
+    "cognitive": [
+        "curious",
+        "confused",
+        "thoughtful",
+        "regretful",
+        "null"
+    ]
+}
+
+
+def validate_va(valence: float, arousal: float) -> bool:
+
+    if valence < -1 or valence > 1:
+        raise ValueError(f"Invalid valence: {valence}")
+
+    if arousal < -1 or arousal > 1:
+        raise ValueError(f"Invalid arousal: {arousal}")
+
+    return True
+
+
+def validate_base_mood(mood: str) -> bool:
+
+    for emotions in BASE_MOODS.values():
+        if mood in emotions:
+            return True
+
+    raise ValueError(f"Invalid base mood: {mood}")
+
+
+def validate_temporary_mood(mood: str) -> bool:
+
+    for emotions in TEMPORARY_MOODS.values():
+        if mood in emotions:
+            return True
+
+    raise ValueError(f"Invalid temporary mood: {mood}")
+
+
+def validate_intensity(intensity: float) -> bool:
+
+    if intensity < 0 or intensity > 1:
+        raise ValueError(f"Invalid intensity: {intensity}")
+
+    return True
+
+
+def validate_duration(duration: int) -> bool:
+
+    if duration <= 0 or duration > 600:
+        raise ValueError(f"Invalid duration: {duration}")
+
+    return True
+
+
+def validate_cognitive(cognitive: str) -> bool:
+
+    for states in COGNITIVE_STATES.values():
+        if cognitive in states:
+            return True
+
+    raise ValueError(f"Invalid cognitive state: {cognitive}")
+
+
+def validate_start_time(start_time: str) -> bool:
+
+    try:
+        datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        return True
+
+    except ValueError:
+        raise ValueError(f"Invalid start time: {start_time}")
+
+
+def clear_temporary_mood() -> None:
+    state = load_state()
+
+    state["emotion"]["temporary"]["label"] = None
+    state["emotion"]["temporary"]["intensity"] = 0
+    state["emotion"]["temporary"]["duration"] = 0
+    state["emotion"]["temporary"]["start_time"] = None
+
     save_state(state)
